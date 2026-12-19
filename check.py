@@ -50,6 +50,10 @@ def is_admin() -> bool:
         return False
 
 
+def _windows_display_name(build: int) -> str:
+    return "Windows 11" if build >= 22000 else "Windows 10"
+
+
 def _check_os() -> CheckItem:
     if os.name != "nt":
         return CheckItem(
@@ -69,7 +73,11 @@ def _check_os() -> CheckItem:
                 True,
                 "需要 Windows 10 或 Windows 11",
             )
-        return CheckItem("操作系统", True, f"Windows {ver.major}.{ver.build}")
+        return CheckItem(
+            "操作系统",
+            True,
+            f"{_windows_display_name(ver.build)} (build {ver.build})",
+        )
     except Exception as exc:
         return CheckItem("操作系统", False, f"无法获取版本：{exc}", True)
 
@@ -123,7 +131,7 @@ def _check_modules() -> list[CheckItem]:
                 False,
                 f"未安装或无法导入（{exc}）",
                 True,
-                "请执行：pip install PySide6",
+                "请运行：python install_deps.py（或执行 pip install PySide6）",
             )
         )
     return items
