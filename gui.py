@@ -1542,7 +1542,7 @@ class MainWindow(QMainWindow):
 
     def _start_row_enter(self, row: RowWidget) -> None:
         try:
-            if row.parent() is None:
+            if row.parent() is None or row._removing:
                 return
         except RuntimeError:
             return
@@ -1670,6 +1670,13 @@ class MainWindow(QMainWindow):
         if item.id in self.pending:
             return
         row._removing = True
+        enter_group = getattr(row, "_enter_group", None)
+        if enter_group is not None:
+            try:
+                enter_group.stop()
+            except RuntimeError:
+                pass
+            row._enter_group = None
         self.pending[item.id] = item
         self.pending_order.append(item.id)
         self._update_stats()

@@ -1145,6 +1145,8 @@ def delete_backup(backup_id: str, backup_dir: Path | None = None) -> tuple[bool,
     base_dir = Path(backup_dir or BACKUP_DIR)
     if not backup_id:
         return False, "备份名称为空"
+    if Path(backup_id).name != backup_id or backup_id in (".", ".."):
+        return False, "备份不存在或路径非法"
     target = base_dir / backup_id
     try:
         if target.parent.resolve() != base_dir.resolve() or not target.is_dir():
